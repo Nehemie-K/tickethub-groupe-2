@@ -121,3 +121,42 @@ Chaque endpoint suit le même découpage (voir l'énoncé de la séance 1) :
 | Form Request | Validation de l'entrée (422 si invalide) | `app/Http/Requests/Api/V1/` |
 | Action       | Logique métier, indépendante de HTTP     | `app/Actions/`              |
 | API Resource | Format de la réponse JSON : le contrat   | `app/Http/Resources/V1/`    |
+
+## Démarrage
+
+### Prérequis
+- Git
+- Docker Desktop (lancé)
+
+### Installation
+
+```bash
+git clone https://github.com/Nehemie-K/tickethub-groupe-2.git
+cd tickethub-groupe-2
+cp .env.example .env
+docker compose up -d
+docker compose exec app composer install
+docker compose exec app php artisan key:generate
+docker compose exec app php artisan migrate --seed
+```
+
+Sous Windows PowerShell, remplacer `cp .env.example .env` par `copy .env.example .env`.
+
+### Vérification
+- `docker compose ps` : les 4 services (app, mysql, redis, mailpit) sont démarrés.
+- http://localhost:8000/up répond 200.
+- `docker compose exec app php artisan test` passe.
+
+### Jeu de données
+Le seeder lit la variable `SEED_SCALE` :
+- `small` (défaut) : quelques secondes.
+- `full` : environ 500 000 billets, à utiliser pour les mesures de pagination :
+
+```bash
+docker compose exec -e SEED_SCALE=full app php artisan migrate:fresh --seed
+```
+
+### Dépannage
+- `no configuration file provided` : se placer dans le dossier du projet avant d'utiliser `docker compose`.
+- `composer install` échoue (réseau) : relancer avec `docker compose exec -e COMPOSER_PROCESS_TIMEOUT=2000 app composer install`.
+- Première requête lente (plus de 10 s) : normal avec Docker sur Windows, le cache se remplit au premier appel.
