@@ -43,6 +43,11 @@
             "npm install --ignore-scripts",
             "npm run build"
         ],
+                "check": [
+            "pint --test",
+            "phpstan analyse --memory-limit=1G",
+            "pest"
+        ],
         "dev": [
             "Composer\\Config::disableProcessTimeout",
             "@php artisan dev"
