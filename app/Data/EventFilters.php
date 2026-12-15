@@ -3,6 +3,7 @@
 namespace App\Data;
 
 use App\Enums\EventCategory;
+use App\Enums\EventSort;
 use Carbon\CarbonInterface;
 
 /**
@@ -15,6 +16,8 @@ final readonly class EventFilters
         public ?EventCategory $category = null,
         public ?CarbonInterface $startsAfter = null,
         public ?CarbonInterface $startsBefore = null,
+        public EventSort $sortBy = EventSort::StartsAt,
+        public string $sortDirection = 'asc',
         public int $perPage = 15,
     ) {}
 }

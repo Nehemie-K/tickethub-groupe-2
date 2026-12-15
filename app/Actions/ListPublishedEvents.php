@@ -4,6 +4,7 @@ namespace App\Actions;
 
 use App\Data\EventFilters;
 use App\Enums\EventCategory;
+use App\Enums\EventSort;
 use App\Models\Event;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
@@ -16,7 +17,7 @@ class ListPublishedEvents
      */
     public function handle(EventFilters $filters): LengthAwarePaginator
     {
-        return Event::query()
+        $query = Event::query()
             ->published()
             ->upcoming()
             ->when($filters->city, fn (Builder $query, string $city) => $query->inCity($city))
@@ -24,7 +25,14 @@ class ListPublishedEvents
             ->when($filters->startsAfter, fn (Builder $query, CarbonInterface $date) => $query->startingAfter($date))
             ->when($filters->startsBefore, fn (Builder $query, CarbonInterface $date) => $query->startingBefore($date))
             ->with('venue')
-            ->orderBy('starts_at')
+            ->withMin('ticketCategories', 'price');
+
+        if ($filters->sortBy === EventSort::Price) {
+            $query->orderByRaw('ticket_categories_min_price is null');
+        }
+
+        return $query
+            ->orderBy($filters->sortBy->column(), $filters->sortDirection)
             ->orderBy('id')
             ->paginate($filters->perPage)
             ->withQueryString();
