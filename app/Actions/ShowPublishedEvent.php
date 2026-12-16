@@ -15,6 +15,7 @@ class ShowPublishedEvent
                 'venue',
                 'ticketCategories' => fn ($query) => $query->withCount('tickets'),
             ])
+            ->withMin('ticketCategories', 'price')
             ->findOrFail($id);
     }
 }
