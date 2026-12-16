@@ -4,8 +4,11 @@ namespace App\Models;
 
 use App\Enums\EventCategory;
 use App\Enums\EventStatus;
+use Carbon\CarbonInterface;
 use Database\Factories\EventFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -58,5 +61,70 @@ class Event extends Model
     public function tickets(): HasManyThrough
     {
         return $this->hasManyThrough(Ticket::class, TicketCategory::class);
+    }
+
+    /**
+     * @param  Builder<Event>  $query
+     */
+    #[Scope]
+    protected function published(Builder $query): void
+    {
+        $query->where('status', EventStatus::Published);
+    }
+
+    /**
+     * @param  Builder<Event>  $query
+     */
+    #[Scope]
+    protected function upcoming(Builder $query): void
+    {
+        $query->where('starts_at', '>', now());
+    }
+
+    /**
+     * @param  Builder<Event>  $query
+     */
+    #[Scope]
+    protected function inCity(Builder $query, string $city): void
+    {
+        $query->whereHas('venue', fn (Builder $venue) => $venue->where('city', $city));
+    }
+
+    /**
+     * @param  Builder<Event>  $query
+     */
+    #[Scope]
+    protected function inCategory(Builder $query, EventCategory $category): void
+    {
+        $query->where('category', $category);
+    }
+
+    /**
+     * @param  Builder<Event>  $query
+     */
+    #[Scope]
+    protected function startingAfter(Builder $query, CarbonInterface $date): void
+    {
+        $query->where('starts_at', '>=', $date);
+    }
+
+    /**
+     * @param  Builder<Event>  $query
+     */
+    #[Scope]
+    protected function startingBefore(Builder $query, CarbonInterface $date): void
+    {
+        $query->where('starts_at', '<=', $date);
+    }
+
+    /**
+     * Recherche plein texte (index FULLTEXT sur title et description).
+     *
+     * @param  Builder<Event>  $query
+     */
+    #[Scope]
+    protected function matching(Builder $query, string $search): void
+    {
+        $query->whereFullText(['title', 'description'], $search);
     }
 }
