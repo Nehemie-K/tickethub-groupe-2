@@ -29,6 +29,7 @@ class ListEventsRequest extends FormRequest
             'filter.category' => ['sometimes', Rule::enum(EventCategory::class)],
             'filter.starts_after' => ['sometimes', 'date'],
             'filter.starts_before' => ['sometimes', 'date', 'after_or_equal:filter.starts_after'],
+            'q' => ['sometimes', 'string', 'min:3', 'max:100'],
             'sort' => ['sometimes', Rule::in(['starts_at', '-starts_at', 'title', '-title', 'price', '-price'])],
             'per_page' => ['sometimes', 'integer', 'between:1,100'],
         ];
@@ -43,6 +44,7 @@ class ListEventsRequest extends FormRequest
             category: $this->enum('filter.category', EventCategory::class),
             startsAfter: $this->date('filter.starts_after'),
             startsBefore: $this->endOfDayWhenDateOnly('filter.starts_before'),
+            search: $this->filled('q') ? $this->string('q')->toString() : null,
             sortBy: EventSort::from(ltrim($sort, '-')),
             sortDirection: str_starts_with($sort, '-') ? 'desc' : 'asc',
             perPage: $this->integer('per_page', 15),

@@ -24,6 +24,7 @@ class ListPublishedEvents
             ->when($filters->category, fn (Builder $query, EventCategory $category) => $query->inCategory($category))
             ->when($filters->startsAfter, fn (Builder $query, CarbonInterface $date) => $query->startingAfter($date))
             ->when($filters->startsBefore, fn (Builder $query, CarbonInterface $date) => $query->startingBefore($date))
+            ->when($filters->search, fn (Builder $query, string $search) => $query->matching($search))
             ->with('venue')
             ->withMin('ticketCategories', 'price');
 
